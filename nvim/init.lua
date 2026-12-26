@@ -36,7 +36,7 @@ vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWinEnter' }, {
   callback = function() vim.opt.expandtab = true end
 })
 vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWinEnter' }, {
-  pattern = { "*.go", "*.gd" },
+  pattern = { "*.go", "*.gd" , "*.dialogue" },
   callback = function() vim.opt.expandtab = false end
 })
 vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWinEnter' }, {
