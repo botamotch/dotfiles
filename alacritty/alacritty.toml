@@ -1,8 +1,9 @@
 [window]
-opacity = 0.97
+opacity = 0.86
+blur = true
 # decorations = "None"
 padding = { x = 6, y = 6 }
-dimensions = { columns = 100, lines = 40 }
+dimensions = { columns = 120, lines = 48 }
 
 [font]
 size = 12
