@@ -26,6 +26,8 @@ Neovim, zsh, tmux, alacritty, nb。それ以外(vim, helix, wezterm, ghostty, ze
 | `alacritty/alacritty.toml` | `~/.config/alacritty/alacritty.toml` |
 | `nb/nbrc` | `~/.nbrc` |
 | `starship/starship.toml` | `~/.config/starship.toml` |
+| `obsidian/obsidian-sync.service` | `~/.config/systemd/user/obsidian-sync.service`(Linux) |
+| `obsidian/obsidian-sync.plist` | `~/Library/LaunchAgents/obsidian-sync.plist`(macOS) |
 
 - nvim の `lsp/` `lua/` はディレクトリごとではなくファイル単位でリンクされている。新しいファイルを追加したらリンクも必要。
 - `install.sh` に一部のリンク作成コマンドがあるが古く、実態と一致しない箇所がある(例: rofi のパスが壊れている)。信頼しすぎず、`ls -la ~/.config` 等で実際のリンクを確認すること。

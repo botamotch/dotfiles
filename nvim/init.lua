@@ -128,6 +128,38 @@ require("lazy").setup({
     -- "github/copilot.vim",
 
     {
+      'obsidian-nvim/obsidian.nvim',
+      version = '*',
+      lazy = false,
+      -- 保管庫がないマシンでは読み込まない
+      cond = vim.fn.isdirectory(vim.fn.expand('~/Documents/Obsidian/Diary')) == 1,
+      opts = {
+        legacy_commands = false,
+        workspaces = {
+          { name = 'diary', path = '~/Documents/Obsidian/Diary' },
+        },
+        picker = { name = 'fzf-lua' },
+        -- 保存時に frontmatter を書き足さない
+        frontmatter = { enabled = false },
+        -- 新規ノートのファイル名はアプリと同じくタイトルにする
+        note_id_func = function(title)
+          return title or require('obsidian.builtin').zettel_id()
+        end,
+        -- conceallevel を変えないので装飾表示は使わない
+        ui = { enable = false },
+      },
+      keys = {
+        { '<leader>oo', '<cmd>Obsidian quick_switch<CR>' },
+        { '<leader>og', '<cmd>Obsidian search<CR>' },
+        { '<leader>on', '<cmd>Obsidian new<CR>' },
+        { '<leader>od', '<cmd>Obsidian today<CR>' },
+        { '<leader>ob', '<cmd>Obsidian backlinks<CR>' },
+        { '<leader>oa', '<cmd>Obsidian open<CR>' },
+        { '<leader>or', '<cmd>Obsidian rename<CR>' },
+      },
+    },
+
+    {
       "hrsh7th/nvim-cmp",
       lazy = true,
       dependencies = {

@@ -1,0 +1,11 @@
+# Linux: ~/.config/systemd/user/obsidian-sync.service
+[Unit]
+Description=Obsidian Headless Sync
+
+[Service]
+ExecStart=%h/Git/dotfiles/obsidian/obsidian-sync.sh
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target
