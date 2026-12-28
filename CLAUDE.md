@@ -23,18 +23,20 @@ Neovim, zsh, tmux, alacritty, nb。それ以外(vim, helix, wezterm, ghostty, ze
 | `nvim/init.lua` | `~/.config/nvim/init.lua` |
 | `nvim/lsp/*.lua` | `~/.config/nvim/lsp/*.lua`(ファイル単位) |
 | `nvim/lua/*.lua` | `~/.config/nvim/lua/*.lua`(ファイル単位) |
+| `nvim/ftdetect/*.vim` | `~/.config/nvim/ftdetect/*.vim`(ファイル単位) |
+| `nvim/syntax/*.vim` | `~/.config/nvim/syntax/*.vim`(ファイル単位) |
 | `alacritty/alacritty.toml` | `~/.config/alacritty/alacritty.toml` |
 | `nb/nbrc` | `~/.nbrc` |
 | `starship/starship.toml` | `~/.config/starship.toml` |
 | `obsidian/obsidian-sync.service` | `~/.config/systemd/user/obsidian-sync.service`(Linux) |
 | `obsidian/obsidian-sync.plist` | `~/Library/LaunchAgents/obsidian-sync.plist`(macOS) |
 
-- nvim の `lsp/` `lua/` はディレクトリごとではなくファイル単位でリンクされている。新しいファイルを追加したらリンクも必要。
+- nvim の `lsp/` `lua/` `ftdetect/` `syntax/` はディレクトリごとではなくファイル単位でリンクされている。新しいファイルを追加したらリンクも必要。
 - `install.sh` に一部のリンク作成コマンドがあるが古く、実態と一致しない箇所がある(例: rofi のパスが壊れている)。信頼しすぎず、`ls -la ~/.config` 等で実際のリンクを確認すること。
 - 新しい設定ファイルを追加/移動したら、リンク先をこの表にも追記する。
 
 ## ディレクトリ・ファイルの注意点
-- `nvim/`: `init.lua` が本体(Neovim 0.11+ 形式の `lsp/*.lua` を使用、プラグイン管理は lazy.nvim、`lazy-lock.json` は `~/.config/nvim` 側にある)。`init.vim` / `dein.toml` は旧構成。
+- `nvim/`: `init.lua` が本体(Neovim 0.11+ 形式の `lsp/*.lua` を使用、プラグイン管理は lazy.nvim、`lazy-lock.json` は `~/.config/nvim` 側にある)。
 - `nb/`: `nbrc`、`nb-fzf.sh`、`post-commit`(nb の git hook。ノートのコミット時に `~/.nb/home/README.md` を生成)、`generate-readme.sh`(docsify 用の索引生成)。シェルスクリプトは `#!/bin/sh` と bash 記法が混在しているので、編集時は shebang と構文の整合に注意。
 - `README.md`: 古い Vim 中心のメモ。構成の正とはしない。
 - ドキュメント・コメント・コミットメッセージは日本語/英語混在。既存ファイルの流儀に合わせる。

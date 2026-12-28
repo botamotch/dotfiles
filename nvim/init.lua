@@ -152,9 +152,6 @@ end
 -- Setup lazy.nvim
 require("lazy").setup({
   spec = {
-    -- { dir = '~/Git/dotfiles/nvim/example-plugin' },
-    -- '~/Git/dotfiles/nvim/hono',
-
     'neovim/nvim-lspconfig',
     { "nvim-tree/nvim-web-devicons", lazy = true },
     'akinsho/bufferline.nvim',
@@ -346,8 +343,6 @@ vim.keymap.set('n', '<C-\\>', ':<C-u>Fern . -drawer -toggle -width=50<CR>')
 vim.keymap.set('n', '*', function() require("lasterisk").search() end)
 vim.keymap.set('n', 'g*', function() require("lasterisk").search({ is_whole = false }) end)
 vim.keymap.set('x', 'g*', function() require("lasterisk").search({ is_whole = false }) end)
-vim.keymap.set("n", "<A-a>", [[<cmd>ToggleTerm dir='float'<CR>]])
-vim.keymap.set("t", "<A-a>", [[<C-\><C-n><cmd>ToggleTerm dir='float'<CR>]])
 
 -- colorscheme -----------------------------------------------------------------
 -- vim.g.everforest_enable_italic = 0

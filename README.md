@@ -1,8 +1,14 @@
 # 各種設定ファイル保存用リポジトリ
 
-## Vim / Neovim設定
-- vimrc / init.vim
-- gvimrc / ginit.vim
+## Neovim設定
+- `nvim/init.lua` (プラグイン管理は lazy.nvim、初回起動時に自動インストール)
+- `nvim/lua/` , `nvim/lsp/` , `nvim/ftdetect/` , `nvim/syntax/`
+- リンク先は `CLAUDE.md` を参照
+- Linuxでクリップボードを使うには `wl-clipboard` (Wayland) か `xclip` / `xsel` (X11) をインストール
+
+## Vim設定
+- vimrc
+- gvimrc
 
 ### dein install
 ```
@@ -17,14 +23,6 @@ $ sh ./installer.sh ~/.cache/dein
   - `~/.vim/vimrc`
   - `~/.vim/gvimrc`
   - `~/.vim/dein.toml`
-- Neovim config
-  - `~/.config/nvim/init.vim` -> `~/.vim/vimrc`
-  - `~/.config/nvim/ginit.vim`
-  - `~/.config/nvim/dein.toml` -> `~/.vim/dein.toml`
-
-### Neovimでクリップボードを使う
-- `init.vim`に`clipbooard+=unnamedplus`を追加
-- `xclip` or `xsel`をインストール
 
 ### Vim置換
 - `:%s/hoge/fuga/g` ファイル内の単語を一括置換
@@ -119,14 +117,8 @@ $ sh ./installer.sh ~/.cache/dein
   - コマンドラインだけで足りてるからまぁいいかなって
 
 ### フォント設定
-Neovim-Gtkは使用するPCでコンパイルしないとフォントが認識されない？要確認。
-
 - gvim
   - `set guifont=M+\ 1M\ medium\ 11`
-- neovim-gtk
-  - `call rpcnotify(1, 'Gui', 'Font', 'M+ 1M medium 12')`
-- neovim-qt
-  - `Guifont! M+ 1M medium:h12`
 
 ## tmux
 - tmux.conf
