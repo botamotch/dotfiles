@@ -30,6 +30,8 @@ Neovim, zsh, tmux, alacritty, nb。それ以外(vim, helix, wezterm, ghostty, ze
 | `starship/starship.toml` | `~/.config/starship.toml` |
 | `obsidian/obsidian-sync.service` | `~/.config/systemd/user/obsidian-sync.service`(Linux) |
 | `obsidian/obsidian-sync.plist` | `~/Library/LaunchAgents/obsidian-sync.plist`(macOS) |
+| `conky/conky.conf` | `~/.config/conky/conky.conf` |
+| `conky/conky.desktop` | `~/.local/share/applications/conky.desktop`(Fedora 機。AppImage 版 `~/.local/bin/conky` を起動) |
 
 - nvim の `lsp/` `lua/` `ftdetect/` `syntax/` はディレクトリごとではなくファイル単位でリンクされている。新しいファイルを追加したらリンクも必要。
 - `install.sh` に一部のリンク作成コマンドがあるが古く、実態と一致しない箇所がある(例: rofi のパスが壊れている)。信頼しすぎず、`ls -la ~/.config` 等で実際のリンクを確認すること。
