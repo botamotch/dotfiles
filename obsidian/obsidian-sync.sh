@@ -25,4 +25,10 @@ if [ ! -d "$VAULT" ]; then
   exit 1
 fi
 
+# 同じ端末でアプリの Sync と併用すると競合の恐れがあるので起動しない
+if grep -Eq '"sync": *true' "$VAULT/.obsidian/core-plugins.json" 2>/dev/null; then
+  echo "アプリの Sync が有効です。コアプラグインの Sync を無効にしてください: $VAULT" >&2
+  exit 1
+fi
+
 exec ob sync --continuous --path "$VAULT"

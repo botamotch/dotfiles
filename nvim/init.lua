@@ -99,6 +99,56 @@ vim.opt.rtp:prepend(lazypath)
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
+-- Obsidian のノート一覧: ブックマークを先頭に固定し、以降は更新が新しい順
+local function obsidian_note_list(dir)
+  local notes, seen = {}, {}
+  local function add(path)
+    if not seen[path] then
+      seen[path] = true
+      table.insert(notes, path)
+    end
+  end
+
+  local function add_bookmarks(items)
+    for _, item in ipairs(items or {}) do
+      if item.type == 'group' then
+        add_bookmarks(item.items)
+      elseif item.type == 'file' and item.path:match('%.md$') and vim.uv.fs_stat(dir .. '/' .. item.path) then
+        add(item.path)
+      end
+    end
+  end
+  local file = io.open(dir .. '/.obsidian/bookmarks.json', 'r')
+  if file then
+    local ok, data = pcall(vim.json.decode, file:read('*a'))
+    file:close()
+    if ok then add_bookmarks(data.items) end
+  end
+
+  local pinned = #notes
+
+  local rg = vim.system({ 'rg', '--files', '--sortr=modified', '--glob', '*.md' }, { cwd = dir, text = true }):wait()
+  for path in (rg.stdout or ''):gmatch('[^\n]+') do add(path) end
+  return notes, pinned
+end
+
+local function obsidian_notes()
+  local dir = tostring(Obsidian.dir)
+  local notes, pinned = obsidian_note_list(dir)
+  -- nbsp より前は fzf-lua がアイコンとして扱い、開くときのパスに含めない
+  local nbsp = require('fzf-lua.utils').nbsp
+  for i, path in ipairs(notes) do
+    notes[i] = (i <= pinned and '🔖' or '  ') .. nbsp .. path
+  end
+  require('fzf-lua').fzf_exec(notes, {
+    cwd = dir,
+    prompt = Obsidian.workspace.name .. '> ',
+    previewer = 'bat',
+    actions = require('fzf-lua.config').globals.actions.files,
+    fzf_opts = { ['--tiebreak'] = 'index' },
+  })
+end
+
 -- Setup lazy.nvim
 require("lazy").setup({
   spec = {
@@ -133,29 +183,52 @@ require("lazy").setup({
       lazy = false,
       -- 保管庫がないマシンでは読み込まない
       cond = vim.fn.isdirectory(vim.fn.expand('~/Documents/Obsidian/Diary')) == 1,
-      opts = {
-        legacy_commands = false,
-        workspaces = {
+      opts = function()
+        -- 前回のワークスペース名を保存するファイル (マシンごと)
+        local state = vim.fn.stdpath('state') .. '/obsidian-workspace'
+        local last = vim.fn.filereadable(state) == 1 and vim.fn.readfile(state)[1]
+
+        -- このマシンにある保管庫だけを登録し、前回のものを先頭にする
+        local workspaces = {}
+        for _, ws in ipairs({
           { name = 'diary', path = '~/Documents/Obsidian/Diary' },
-        },
-        picker = { name = 'fzf-lua' },
-        -- 保存時に frontmatter を書き足さない
-        frontmatter = { enabled = false },
-        -- 新規ノートのファイル名はアプリと同じくタイトルにする
-        note_id_func = function(title)
-          return title or require('obsidian.builtin').zettel_id()
-        end,
-        -- conceallevel を変えないので装飾表示は使わない
-        ui = { enable = false },
-      },
+          { name = 'kohakudo', path = '~/Documents/Obsidian/kohakudo' },
+        }) do
+          if vim.fn.isdirectory(vim.fn.expand(ws.path)) == 1 then
+            table.insert(workspaces, ws.name == last and 1 or #workspaces + 1, ws)
+          end
+        end
+
+        return {
+          legacy_commands = false,
+          workspaces = workspaces,
+          callbacks = {
+            post_set_workspace = function(ws)
+              if ws.name ~= '.obsidian.wiki' then -- ヘルプは記録しない
+                vim.fn.writefile({ ws.name }, state)
+              end
+            end,
+          },
+          picker = { name = 'fzf-lua' },
+          -- 保存時に frontmatter を書き足さない
+          frontmatter = { enabled = false },
+          -- 新規ノートのファイル名はアプリと同じくタイトルにする
+          note_id_func = function(title)
+            return title or require('obsidian.builtin').zettel_id()
+          end,
+          -- conceallevel を変えないので装飾表示は使わない
+          ui = { enable = false },
+        }
+      end,
       keys = {
-        { '<leader>oo', '<cmd>Obsidian quick_switch<CR>' },
+        { '<leader>oo', obsidian_notes },
         { '<leader>og', '<cmd>Obsidian search<CR>' },
         { '<leader>on', '<cmd>Obsidian new<CR>' },
         { '<leader>od', '<cmd>Obsidian today<CR>' },
         { '<leader>ob', '<cmd>Obsidian backlinks<CR>' },
         { '<leader>oa', '<cmd>Obsidian open<CR>' },
         { '<leader>or', '<cmd>Obsidian rename<CR>' },
+        { '<leader>ow', '<cmd>Obsidian workspace<CR>' },
       },
     },
 
