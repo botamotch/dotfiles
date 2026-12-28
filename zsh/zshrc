@@ -113,3 +113,5 @@ export PATH=$HOME/fvm/default/bin:$PATH
 function nbf() {
   bash "$HOME/.nb-fzf.sh" "${@}"
 }
+
+eval "$(~/.local/bin/mise activate zsh)"
