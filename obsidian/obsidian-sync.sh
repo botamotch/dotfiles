@@ -4,7 +4,13 @@
 
 VAULT="${1:-${OBSIDIAN_VAULT:-$HOME/Documents/Obsidian/Diary}}"
 
-# サービスからの起動では zshrc が読まれないので nvm を読み込む
+# サービスからの起動では zshrc が読まれないので、mise の shims を PATH に追加する
+MISE_SHIMS="${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims"
+if [ -x "$MISE_SHIMS/ob" ]; then
+  export PATH="$MISE_SHIMS:$PATH"
+fi
+
+# mise に ob がない環境では nvm を読み込む
 if ! command -v ob >/dev/null 2>&1; then
   export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
   for nvm_sh in /usr/share/nvm/nvm.sh /opt/homebrew/opt/nvm/nvm.sh "$NVM_DIR/nvm.sh"; do
