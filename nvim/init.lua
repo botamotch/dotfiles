@@ -149,6 +149,43 @@ local function obsidian_notes()
   })
 end
 
+-- Obsidian のデイリーノート一覧: 明日から過去1週間。
+-- `:Obsidian dailies` と違い fzf 側でプレビューするので、tmux のポップアップで開ける
+local function obsidian_dailies()
+  local daily = require('obsidian.daily')
+  -- os.date('%A') はロケールによって日本語になるので、英語名を持っておく
+  local weekdays = { 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday' }
+  local entries = {}
+  for offset = 1, -7, -1 do
+    local time = os.time() + offset * 86400
+    local path = tostring(daily.daily_note_path(time))
+    local label = os.date('%Y-%m-%d ', time) .. string.format('%-9s', weekdays[tonumber(os.date('%w', time)) + 1])
+    if offset == 1 then label = label .. ' @tomorrow'
+    elseif offset == 0 then label = label .. ' @today'
+    elseif offset == -1 then label = label .. ' @yesterday'
+    end
+    if not vim.uv.fs_stat(path) then label = label .. ' -> create' end
+    -- タブ区切りで「時刻・パス・表示名」。一覧に出すのは表示名だけ
+    table.insert(entries, table.concat({ time, path, label }, '\t'))
+  end
+
+  require('fzf-lua').fzf_exec(entries, {
+    prompt = 'dailies> ',
+    -- 先頭は明日なので、最初のカーソルは2行目の今日に置く
+    keymap = { fzf = { load = 'pos(2)' } },
+    preview = "if [ -f {2} ]; then bat --color=always --style=numbers -- {2}; else echo 'Select to create this daily note.'; fi",
+    fzf_opts = { ['--delimiter'] = '\t', ['--with-nth'] = '3', ['--no-multi'] = true },
+    actions = {
+      ['default'] = function(selected)
+        if not selected or not selected[1] then return end
+        local note = daily.daily({ date = tonumber(selected[1]:match('^%d+')) })
+        if not note:exists() then note:write() end
+        note:open()
+      end,
+    },
+  })
+end
+
 -- Setup lazy.nvim
 require("lazy").setup({
   spec = {
@@ -188,7 +225,21 @@ require("lazy").setup({
         -- このマシンにある保管庫だけを登録し、前回のものを先頭にする
         local workspaces = {}
         for _, ws in ipairs({
-          { name = 'diary', path = '~/Documents/Obsidian/Diary' },
+          {
+            name = 'diary',
+            path = '~/Documents/Obsidian/Diary',
+            -- デイリーノートの設定はアプリ側 (.obsidian/daily-notes.json) と揃える
+            overrides = {
+              daily_notes = {
+                folder = '00_デイリーノート',
+                date_format = 'YYYY-MM-DD',
+                template = 'daily',
+                default_tags = {},
+                workdays_only = false, -- 昨日・明日で土日を飛ばさない
+              },
+              templates = { folder = '90_templates' },
+            },
+          },
           { name = 'kohakudo', path = '~/Documents/Obsidian/kohakudo' },
         }) do
           if vim.fn.isdirectory(vim.fn.expand(ws.path)) == 1 then
@@ -217,11 +268,31 @@ require("lazy").setup({
           ui = { enable = false },
         }
       end,
+      config = function(_, opts)
+        require('obsidian').setup(opts)
+
+        -- プレビュー付きの一覧 (dailies など) は tmux のポップアップだとプレビューが出ないので、
+        -- そのときだけ --tmux を外して Neovim 内に開く
+        local picker = require('obsidian.picker.fzf')
+        local select = picker.select
+        picker.select = function(values, select_opts, on_choice)
+          if select_opts and select_opts.preview_item then
+            local fzf = require('fzf-lua')
+            local exec = fzf.fzf_exec
+            fzf.fzf_exec = function(entries, exec_opts)
+              fzf.fzf_exec = exec
+              exec_opts.fzf_opts['--tmux'] = false
+              return exec(entries, exec_opts)
+            end
+          end
+          return select(values, select_opts, on_choice)
+        end
+      end,
       keys = {
         { '<leader>oo', obsidian_notes },
         { '<leader>og', '<cmd>Obsidian search<CR>' },
         { '<leader>on', '<cmd>Obsidian new<CR>' },
-        { '<leader>od', '<cmd>Obsidian today<CR>' },
+        { '<leader>od', obsidian_dailies },
         { '<leader>ob', '<cmd>Obsidian backlinks<CR>' },
         { '<leader>oa', '<cmd>Obsidian open<CR>' },
         { '<leader>or', '<cmd>Obsidian rename<CR>' },
