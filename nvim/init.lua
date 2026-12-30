@@ -496,8 +496,8 @@ vim.keymap.set('x', 'g*', function() require("lasterisk").search({ is_whole = fa
 -- vim.g.everforest_disable_italic_comment = 1
 -- require('neosolarized').setup()
 require('catppuccin').setup({
-  flavour = "frappe",
-  -- flavour = "macchiato",
+  -- flavour = "frappe",
+  flavour = "macchiato",
   -- flavour = "mocha",
   transparent_background = true,
   -- no_italic = true,
