@@ -186,6 +186,80 @@ local function obsidian_dailies()
   })
 end
 
+-- ~/Downloads の画像を新しい順に選び、添付フォルダに入れてリンクを挿入する (magick があれば縮小)
+-- (iPad から KDE Connect で送ったスクリーンショット用。元のファイルは残す)
+local function obsidian_paste_download()
+  if vim.bo.filetype ~= 'markdown' or not vim.bo.modifiable then
+    vim.notify('Markdown のノートを開いてから実行してください', vim.log.levels.WARN)
+    return
+  end
+
+  local dir = vim.fn.expand('~/Downloads')
+  local extensions = { png = true, jpg = true, jpeg = true, gif = true, webp = true, heic = true }
+  local images = {}
+  for name, kind in vim.fs.dir(dir) do
+    local ext = name:match('%.([^.]+)$')
+    if kind == 'file' and ext and extensions[ext:lower()] then
+      local path = dir .. '/' .. name
+      table.insert(images, { name = name, path = path, mtime = vim.uv.fs_stat(path).mtime.sec })
+    end
+  end
+  if #images == 0 then
+    vim.notify(dir .. ' に画像がありません', vim.log.levels.WARN)
+    return
+  end
+  table.sort(images, function(a, b) return a.mtime > b.mtime end)
+
+  local entries = {}
+  for i, image in ipairs(images) do
+    table.insert(entries, i .. '\t' .. os.date('%Y-%m-%d %H:%M  ', image.mtime) .. image.name)
+  end
+
+  local function paste(image)
+    local ext = image.name:match('%.([^.]+)$'):lower()
+    local has_magick = vim.fn.executable('magick') == 1
+    if ext == 'heic' then
+      if not has_magick then
+        vim.notify('HEIC の取り込みには magick が必要です', vim.log.levels.WARN)
+        return
+      end
+      ext = 'jpg'
+    end
+    local folder = tostring(Obsidian.dir) .. '/' .. Obsidian.opts.attachments.folder
+    vim.fn.mkdir(folder, 'p')
+    local base = 'Pasted image ' .. os.date('%Y%m%d%H%M%S')
+    local name, n = base .. '.' .. ext, 1
+    while vim.uv.fs_stat(folder .. '/' .. name) do
+      n = n + 1
+      name = base .. ' ' .. n .. '.' .. ext
+    end
+
+    local dest = folder .. '/' .. name
+    local result
+    if ext == 'gif' or not has_magick then -- アニメーションや magick がない場合はそのままコピー
+      result = vim.system({ 'cp', '--', image.path, dest }, { text = true }):wait()
+    else -- 長辺が 1280px より大きいときだけ縮小し、位置情報などのメタデータは消す
+      result = vim.system({ 'magick', image.path, '-auto-orient', '-resize', '1280x1280>', '-strip', dest }, { text = true }):wait()
+    end
+    if result.code ~= 0 then
+      vim.notify('画像を取り込めませんでした: ' .. (result.stderr or ''), vim.log.levels.ERROR)
+      return
+    end
+    vim.api.nvim_put({ '![[' .. name .. ']]' }, 'c', true, true)
+  end
+
+  require('fzf-lua').fzf_exec(entries, {
+    prompt = 'downloads> ',
+    fzf_opts = { ['--delimiter'] = '\t', ['--with-nth'] = '2..', ['--no-multi'] = true },
+    actions = {
+      ['default'] = function(selected)
+        if not selected or not selected[1] then return end
+        paste(images[tonumber(selected[1]:match('^%d+'))])
+      end,
+    },
+  })
+end
+
 -- Setup lazy.nvim
 require("lazy").setup({
   spec = {
@@ -238,6 +312,7 @@ require("lazy").setup({
                 workdays_only = false, -- 昨日・明日で土日を飛ばさない
               },
               templates = { folder = '90_templates' },
+              attachments = { folder = '99_attachment' }, -- アプリ側と同じ
             },
           },
           { name = 'kohakudo', path = '~/Documents/Obsidian/kohakudo' },
@@ -293,6 +368,7 @@ require("lazy").setup({
         { '<leader>og', '<cmd>Obsidian search<CR>' },
         { '<leader>on', '<cmd>Obsidian new<CR>' },
         { '<leader>od', obsidian_dailies },
+        { '<leader>op', obsidian_paste_download },
         { '<leader>ob', '<cmd>Obsidian backlinks<CR>' },
         { '<leader>oa', '<cmd>Obsidian open<CR>' },
         { '<leader>or', '<cmd>Obsidian rename<CR>' },
